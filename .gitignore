@@ -1,0 +1,13 @@
+/backup-studio/
+*.blend*
+*.zip
+*.bundle
+/Sumit Portfolio.html
+/dist/
+*.py
+!serve.py
+/night.png
+/studio-info.*
+/portfoliosumit2-inventory.md
+.env*
+node_modules/

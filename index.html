@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sumit's Code Studio · Sumit Surwase</title>
+<meta name="theme-color" content="#080910"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","react":"https://esm.sh/react@18.3.1","react-dom":"https://esm.sh/react-dom@18.3.1?external=react","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime?external=react","@react-three/fiber":"https://esm.sh/@react-three/fiber@8.18.0?external=react,react-dom,three"}}</script>
+</head><body>
+<main id="studio">
+<header><button id="brand" aria-label="Reset studio"><svg viewBox="0 0 54 40" width="44" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M16 9 4 20l12 11M38 9l12 11-12 11"/><path stroke="#22d3ee" d="m32 4-10 32"/></svg>Sumit Surwase</button>
+<button id="menuButton" aria-expanded="false" aria-controls="menu">Explore <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor"><path d="M1 6h18M1 13h18"/></svg></button></header>
+<div id="intro"><small>Developer portfolio</small>
+<h1>Sumit’s <br>Code <em>Studio</em></h1>
+<p>Software Developer <br>Backend &amp; Full-Stack Enthusiast</p>
+<div class="actions"><button class="cta" data-open="Projects">View projects &nbsp; ↗</button><button data-open="About">About me</button></div></div>
+<div id="stage"><img id="still" src="room.png" alt="Sumit’s isometric developer room"><div id="viewport"></div>
+<svg id="leaders" aria-hidden="true"></svg><div id="labels"></div></div>
+<div id="hint" role="status">Preparing the studio…</div>
+<div id="dock" role="group" aria-label="Studio controls"></div>
+<nav id="menu" aria-label="Portfolio sections" hidden></nav>
+</main>
+<aside role="dialog" aria-modal="true" aria-labelledby="title" id="panel" hidden>
+<div class="panelHeading"><button id="back">← Back to Studio</button><button id="close" aria-label="Close panel">×</button></div>
+<div id="scroll"><h2 id="title"></h2><div id="content"></div></div>
+</aside>
+<script src="anchors.js"></script><script src="content.js"></script><script src="panels.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body></html>

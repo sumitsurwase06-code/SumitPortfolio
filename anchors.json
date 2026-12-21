@@ -1,0 +1,112 @@
+{
+  "Anchor_About": {
+    "name": "Anchor_About",
+    "translation": [
+      1.559999942779541,
+      1.340000033378601,
+      -1.3300000429153442
+    ],
+    "extras": {
+      "target": "SS seated gamer"
+    }
+  },
+  "Anchor_Projects": {
+    "name": "Anchor_Projects",
+    "translation": [
+      1.5199999809265137,
+      1.159999966621399,
+      -1.8899999856948853
+    ],
+    "extras": {
+      "target": "Glass.001"
+    }
+  },
+  "Anchor_Skills": {
+    "name": "Anchor_Skills",
+    "translation": [
+      0.42399999499320984,
+      1.899999976158142,
+      -1.7699999809265137
+    ],
+    "extras": {
+      "target": "Spine"
+    }
+  },
+  "Anchor_Stack": {
+    "name": "Anchor_Stack",
+    "translation": [
+      0.9700000286102295,
+      1.0199999809265137,
+      -1.7699999809265137
+    ],
+    "extras": {
+      "target": "Glass"
+    }
+  },
+  "Anchor_Education": {
+    "name": "Anchor_Education",
+    "translation": [
+      0.3540000021457672,
+      1.309999942779541,
+      -1.9500000476837158
+    ],
+    "extras": {
+      "target": "Sea print"
+    }
+  },
+  "Anchor_GitHub": {
+    "name": "Anchor_GitHub",
+    "translation": [
+      2.059999942779541,
+      1.0700000524520874,
+      -1.7200000286102295
+    ],
+    "extras": {
+      "target": "Glass.002"
+    }
+  },
+  "Anchor_Resume": {
+    "name": "Anchor_Resume",
+    "translation": [
+      0.656000018119812,
+      0.7599999904632568,
+      -1.6779999732971191
+    ],
+    "extras": {
+      "target": "Tablet"
+    }
+  },
+  "Anchor_Contact": {
+    "name": "Anchor_Contact",
+    "translation": [
+      1.5950000286102295,
+      0.9819999933242798,
+      -1.6579999923706055
+    ],
+    "extras": {
+      "target": "Foam"
+    }
+  },
+  "Anchor_Lighting": {
+    "name": "Anchor_Lighting",
+    "translation": [
+      2.509999990463257,
+      1.1100000143051147,
+      -1.656000018119812
+    ],
+    "extras": {
+      "target": "Fan edge.001"
+    }
+  },
+  "Anchor_DayNight": {
+    "name": "Anchor_DayNight",
+    "translation": [
+      0.019999999552965164,
+      1.3300000429153442,
+      -0.9100000262260437
+    ],
+    "extras": {
+      "target": "Reflective glass"
+    }
+  }
+}

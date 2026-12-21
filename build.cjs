@@ -1,0 +1,22 @@
+const fs=require('node:fs'),vm=require('node:vm')
+const read=file=>fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
+const embed=(file,type)=>'data:'+type+';base64,'+fs.readFileSync(file).toString('base64')
+const files=['anchors.js','content.js','panels.js','scene.js','app.js']
+fs.writeFileSync('anchors.js','const anchorData='+JSON.stringify(JSON.parse(read('anchors.json')))+';')
+const source=files.map(read).join('\n;\n')
+new vm.Script(source)
+const pdf=vm.runInNewContext(read('content.js')+';profile.pdf')
+const folder='dist/'
+fs.mkdirSync(folder,{recursive:true})
+for(const file of ['style.css','room.png','day.png','hello.png','portfolio.glb',...(pdf?[pdf]:[])])fs.copyFileSync(file,folder+file)
+let html=read('index.html').replace(/<script src="[^"]+"><\/script>/g,'')
+const page=script=>html.replace('</body>',()=>script+'</body>')
+fs.writeFileSync(folder+'studio.js',source)
+fs.writeFileSync(folder+'index.html',page('<script src="studio.js"></script>'))
+html=html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style>')
+const init='window.studioBytes=()=>Uint8Array.from(atob("'+fs.readFileSync('portfolio.glb').toString('base64')+'"),c=>c.charCodeAt(0)).buffer;'
+let standalone=page('<script>'+init+source+'</script>')
+for(const f of ['room.png','day.png','hello.png'])standalone=standalone.replaceAll(f,embed(f,'image/png'))
+if(pdf)standalone=standalone.replaceAll(pdf,embed(pdf,'application/pdf'))
+fs.writeFileSync('Sumit Portfolio.html',standalone)
+console.log('Built dist and portable HTML')
