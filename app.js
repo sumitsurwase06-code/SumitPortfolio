@@ -91,27 +91,40 @@ document.addEventListener('keydown',e=>{
 })
 function InteractiveHotspot(s){
  const b=document.createElement('button');b.className='hot';b.dataset.open=s.id;b.textContent=s.title
- const l=document.createElementNS('http://www.w3.org/2000/svg','line')
- el('labels').append(b);el('leaders').append(l)
+ el('labels').append(b)
  b.onpointerenter=()=>api?.highlight(s.id);b.onpointerleave=()=>api?.highlight(null)
- return {b,l}
+ return {b}
 }
 const pins=sections.map(InteractiveHotspot)
-// Arrange the labels in two columns outside the central workspace.
+// Project each badge onto its object, moving only enough to clear nearby badges.
+const shifts={About:[0,-1],Projects:[.5,-1],Skills:[0,-1],Stack:[-.45,0],Education:[-.45,-.3],GitHub:[.45,0],Resume:[-.35,1],Contact:[.3,1],Lighting:[.4,.65],DayNight:[0,0]}
 function arrange(points){
  const w=stage.clientWidth,h=stage.clientHeight||w
  if(!w||selection)return
- const sides=[['DayNight','Skills','Education','Stack','Resume'],['About','Projects','GitHub','Lighting','Contact']]
- const margin=Math.max(6,(w-h*.94)/2)
- for(const [i,{b,l}] of pins.entries()){
-  const p=points[i],id=sections[i].id
-  const right=sides[1].includes(id),row=sides[+right].indexOf(id)
-  b.hidden=!p
-  const inset=Math.max(b.offsetWidth/2+4,margin)
-  const x=right?w-inset:inset,y=h*(.18+row*.155)
-  b.style.left=x+'px';b.style.top=y+'px'
-  l.style.display=p&&p.x>=0&&p.y>=0&&p.x<=1&&p.y<=1?'':'none'
-  if(p)for(const [k,v] of Object.entries({x1:p.x*w,y1:p.y*h,x2:x,y2:y}))l.setAttribute(k,v)
+ const boxes=[],gap=5
+ for(const [i,{b}] of pins.entries()){
+  const p=points[i]
+  b.hidden=!p||p.x<0||p.x>1||p.y<0||p.y>1
+  if(b.hidden)continue
+  const a=b.offsetWidth/2,d=b.offsetHeight/2
+  const [dx,dy]=shifts[sections[i].id]
+  const x0=p.x*w+dx*a*2,y0=p.y*h+dy*d*2
+  const left=a+4,right=w-left,top=d+(h>450?64:4),bottom=h-d-(h>450?76:4)
+  const xs=[x0],ys=[y0]
+  for(const t of boxes){
+   xs.push(t.x-t.a-a-gap,t.x+t.a+a+gap)
+   ys.push(t.y-t.d-d-gap,t.y+t.d+d+gap)
+  }
+  let best,score=Infinity
+  for(const u of xs)for(const v of ys){
+   const x=Math.min(right,Math.max(left,u)),y=Math.min(bottom,Math.max(top,v))
+   const cost=(x-x0)**2+(y-y0)**2
+   if(cost>=score||boxes.some(t=>Math.abs(x-t.x)<a+t.a+gap-.01&&Math.abs(y-t.y)<d+t.d+gap-.01))continue
+   best={x,y,a,d};score=cost
+  }
+  if(!best){b.hidden=true;continue}
+  boxes.push(best)
+  b.style.left=best.x+'px';b.style.top=best.y+'px'
  }
 }
 function staticLabels(){

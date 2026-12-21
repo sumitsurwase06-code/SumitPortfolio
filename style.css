@@ -104,3 +104,7 @@ main{background:radial-gradient(ellipse at 50% 46%,#241b42,#090a15 68%)}
 @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media(max-width:950px){#hint{display:none}#dock{bottom:2dvh}}
 @media(max-height:540px){.hot{padding:4px 7px;font-size:11px}#dock button{padding:5px}header{top:1vh}.welcome-copy svg{width:40px}.meter{margin:10px auto}}
+
+.hot{padding:5px 9px;font-size:13px;border-color:#c69aff55;background:#100e20da;box-shadow:0 2px 7px #04041255}
+.hot:before{width:6px;height:6px;margin-right:6px;vertical-align:2px}
+@media(max-width:620px),(max-height:540px){.hot{font-size:11px;padding:5px 7px}}

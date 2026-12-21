@@ -12,8 +12,8 @@ for(const file of ['style.css','room.png','day.png','hello.png','portfolio.glb',
 let html=read('index.html').replace(/<script src="[^"]+"><\/script>/g,'')
 const page=script=>html.replace('</body>',()=>script+'</body>')
 fs.writeFileSync(folder+'studio.js',source)
-fs.writeFileSync(folder+'index.html',page('<script src="studio.js?v=studio3"></script>'))
-html=html.replace('<link rel="stylesheet" href="style.css?v=studio3">',()=>'<style>'+read('style.css')+'</style>')
+fs.writeFileSync(folder+'index.html',page('<script src="studio.js?v=localdots4"></script>'))
+html=html.replace('<link rel="stylesheet" href="style.css?v=localdots4">',()=>'<style>'+read('style.css')+'</style>')
 const init='window.studioBytes=()=>Uint8Array.from(atob("'+fs.readFileSync('portfolio.glb').toString('base64')+'"),c=>c.charCodeAt(0)).buffer;'
 let standalone=page('<script>'+init+source+'</script>')
 for(const f of ['room.png','day.png','hello.png'])standalone=standalone.replaceAll(f,embed(f,'image/png'))
