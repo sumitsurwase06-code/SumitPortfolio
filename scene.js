@@ -17,7 +17,7 @@ function DeveloperAvatar(T,model,animations){
 }
 function CameraController(T,camera,controls,objects){
  const V=T.Vector3
- const home=camera.position.clone(),center=home.clone().addScaledVector(camera.getWorldDirection(new V()),10.65)
+ const home=camera.position.clone(),center=new V(1.45,1.22,-1.05)
  const baseSpan=camera.top-camera.bottom
  controls.target.copy(center);controls.enablePan=false;controls.enableDamping=!reduced
  controls.dampingFactor=.11;controls.minZoom=.83;controls.maxZoom=2.55
@@ -180,7 +180,7 @@ async function RoomScene(){
  const gltf=window.studioBytes?await loader.parseAsync(window.studioBytes(),''):await loader.loadAsync('portfolio.glb',event=>{
   LoadingScreen(event.total?'Loading room · '+Math.round(100*event.loaded/event.total)+'%':'Loading room · '+Math.round(event.loaded/1024)+' KB')
  })
- LoadingScreen('Preparing materials?')
+ LoadingScreen('Preparing materials...')
  const {scene:model,animations,cameras}=gltf, scene=new T.Scene(),camera=cameras[0]
  camera.manual=true;scene.add(model);scene.updateMatrixWorld(true)
  const env=new RoomEnvironment(),pm=new T.PMREMGenerator(renderer)
@@ -191,6 +191,7 @@ async function RoomScene(){
   const n=gltf.parser.associations.get(o)?.nodes
   const name=gltf.parser.json.nodes[n]?.name||o.userData.name||o.name
   names.set(name,o)
+  if(name==='Cyclorama')o.visible=false
   if(/^Window (LED|lights|buildings|sky)/.test(name))o.userData.section='DayNight'
   const id=sections.find(s=>s.match.test(name))?.id||o.parent?.userData.section
   if(id)o.userData.section=id
@@ -243,7 +244,6 @@ async function RoomScene(){
  })
  canvas.addEventListener('pointermove',e=>{if(!e.buttons&&!selection)highlight(hit(e))})
  canvas.addEventListener('pointerleave',()=>highlight(null))
- const obstruction=pickables.filter(o=>!o.material.transparent&&!o.isSkinnedMesh&&(o.geometry.boundingSphere?.radius||0)>.3)
  let prior='',lastLabels=0
  function labels(now){
   if(!headers||selection||now-lastLabels<32)return
@@ -253,16 +253,19 @@ async function RoomScene(){
   arrange(sections.map(({id})=>{
    const a=objects.get(id).anchor,p=a.clone().project(camera)
    if(Math.abs(p.z)>1)return null
-   ray.setFromCamera(pointer.set(p.x,p.y),camera)
-   const block=ray.intersectObjects(obstruction,false)[0]
-   if(block&&block.object.userData.section!==id&&block.distance+.55<ray.ray.origin.distanceTo(a))return null
    return {x:p.x/2+.5,y:.5-p.y/2}
   }))
  }
  el('viewport').append(canvas)
  let dpr=Math.min(devicePixelRatio,weak?1.15:1.7),slow=0
  function resize(){
-  renderer.setPixelRatio(dpr);renderer.setSize(stage.clientWidth,stage.clientWidth,false)
+  const w=stage.clientWidth,h=stage.clientHeight
+  if(!w||!h)return
+  const scale=2.14/Math.min(w,h)
+  camera.left=-w*scale;camera.right=w*scale
+  camera.top=h*scale;camera.bottom=-h*scale
+  camera.updateProjectionMatrix()
+  renderer.setPixelRatio(dpr);renderer.setSize(w,h,false)
   prior=''
  }
  resize();new ResizeObserver(resize).observe(stage)
@@ -284,23 +287,6 @@ async function RoomScene(){
  const tint=new T.Color(0x9962ff)
  tick()
  canvas.addEventListener('webglcontextlost',()=>{stopped=true;renderer.setAnimationLoop(null);fallback()})
- // A native loop also supports viewers with Three.js but no React CDN access.
  renderer.setAnimationLoop(tick)
- async function reactLoop(){
-  const [React,Fiber]=await Promise.all([import('react'),import('@react-three/fiber')])
-  if(stopped)return
-  const root=Fiber.createRoot(canvas)
-  function StudioFrame(){
-   Fiber.useFrame(tick,1)
-   React.useLayoutEffect(()=>{
-    renderer.setAnimationLoop(null);resize()
-    return ()=>{if(!stopped)renderer.setAnimationLoop(tick)}
-   },[])
-   return null
-  }
-  root.configure({gl:renderer,scene,camera,frameloop:'always',dpr,shadows:!weak,size:{width:stage.clientWidth,height:stage.clientHeight,top:0,left:0}})
-  root.render(React.createElement(StudioFrame))
- }
- reactLoop().catch(()=>renderer.setAnimationLoop(tick))
  return {...controller,highlight}
 }

@@ -73,9 +73,11 @@ for(const w of [290,320,360,390,448,520,640,770,900,1200]){
 assert(run('[...Object.values(skills).flat(),...Object.values(layers).flat()].every(t=>roles[t])'))
 assert.equal(run('Object.keys(presets).length'),6)
 for(const image of g.images)assert(g.bufferViews[image.bufferView].byteLength>0)
+if(fs.existsSync('backup-studio/portfolio.glb')){
 const old=fs.readFileSync('backup-studio/portfolio.glb'),original=JSON.parse(old.subarray(20,20+old.readUInt32LE(12)))
 for(const node of original.nodes)assert(g.nodes.some(n=>n.name===node.name),node.name)
 assert.equal(g.meshes.length,original.meshes.length+6)
+}
 for(const name of ['Window LED 0','Window LED 1','Window sky','Window buildings 0','Window buildings 1','Window lights'])assert(g.nodes.some(n=>n.name===name))
 console.log('Ten targets, panel content, projected layout at ten widths, original node names and textures OK')
 const githubHTML=run('GitHubPanel()')

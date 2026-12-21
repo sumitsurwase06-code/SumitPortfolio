@@ -79,3 +79,28 @@ input{accent-color:#ae69ff;max-width:52%}form label{display:grid;grid-template-c
 .daylight #still{filter:none}
 .hot[data-open="DayNight"][aria-pressed=true]:before{background:#ffcf57;box-shadow:0 0 10px #ffcf57}
 @media(prefers-reduced-motion:reduce){#still{transition:none}}
+
+/* Full viewport studio */
+main{background:radial-gradient(ellipse at 50% 46%,#241b42,#090a15 68%)}
+#studio:not(.open) #stage{inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none}
+#stage{transition:none}
+#still,canvas{mask-image:none}
+#still{object-fit:contain}
+#dock{left:50%;bottom:2dvh}
+#leaders line{stroke:#ba9bff66}
+#hint{pointer-events:none}
+#welcome{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 43%,#261949,#090915 66%);transition:opacity .6s,visibility .6s}
+#welcome:before{content:"";position:absolute;inset:0;background:radial-gradient(#ae96ff42 1px,transparent 1px) center/26px 26px;mask-image:radial-gradient(ellipse,transparent 14%,black 60%,transparent)}
+#welcome.leaving{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-copy{position:relative;animation:rise .85s ease-out both}
+.welcome-copy svg{width:68px;fill:none;stroke:var(--cyan);stroke-width:2;stroke-linejoin:round;stroke-dasharray:300;animation:trace 1.35s ease-out both;filter:drop-shadow(0 0 13px #39dfff88)}
+#welcome h1{font:500 clamp(20px,2vw,32px)/1.4 "Segoe UI",sans-serif;letter-spacing:.04em;margin:20px 0;color:#ede8ff}
+#welcome span{display:block;font-size:clamp(38px,7.6vw,118px);font-weight:750;letter-spacing:-.06em;background:linear-gradient(105deg,#fff 5%,#c395ff 55%,#65edfa);background-clip:text;color:transparent;animation:rise .85s .3s both}
+.meter{margin:36px auto 16px;width:min(240px,54vw);height:3px;border-radius:5px;background:#ffffff1a;overflow:hidden}
+.meter:after{content:"";display:block;height:100%;background:linear-gradient(90deg,transparent,#ae73ff,#46eeff,transparent);animation:sweep 1.6s infinite ease-in-out}
+#progress{font:12px var(--mono);color:#c6badf}
+@keyframes trace{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+@keyframes rise{from{transform:translateY(22px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:950px){#hint{display:none}#dock{bottom:2dvh}}
+@media(max-height:540px){.hot{padding:4px 7px;font-size:11px}#dock button{padding:5px}header{top:1vh}.welcome-copy svg{width:40px}.meter{margin:10px auto}}

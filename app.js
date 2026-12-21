@@ -97,55 +97,54 @@ function InteractiveHotspot(s){
  return {b,l}
 }
 const pins=sections.map(InteractiveHotspot)
-// Displace the projected buttons toward free space around the desk.
-const offsets={About:[-.076,-.134],Projects:[.069,-.158],Contact:[.11,.163],Resume:[-.123,.14],Education:[-.181,-.066],Stack:[-.19,.044],GitHub:[.143,-.104],Lighting:[.161,.044],Skills:[-.05,-.13],DayNight:[-.137,-.074]}
+// Arrange the labels in two columns outside the central workspace.
 function arrange(points){
- const width=stage.clientWidth,boxes=[];if(!width)return
+ const w=stage.clientWidth,h=stage.clientHeight||w
+ if(!w||selection)return
+ const sides=[['DayNight','Skills','Education','Stack','Resume'],['About','Projects','GitHub','Lighting','Contact']]
+ const margin=Math.max(6,(w-h*.94)/2)
  for(const [i,{b,l}] of pins.entries()){
-  const p=points[i];b.hidden=false
-  const w=b.offsetWidth,h=b.offsetHeight
-  let placed
-  if(p&&p.x>=0&&p.y>=0&&p.x<=1&&p.y<=1){
-   const ox=p.x*width,oy=p.y*width
-   const [dx,dy]=offsets[sections[i].id]
-   const extent=Math.min(940,width)
-   const gap=Math.max(12,Math.min(38,width*.04))
-   if(width<620){
-    const order=['DayNight','Skills','Education','About','Stack','Projects','Resume','GitHub','Contact','Lighting']
-    const slot=order.indexOf(sections[i].id)
-    const x=slot%2?width-w/2-4:w/2+4,y=(Math.floor(slot/2)+.6)*width/5.2
-    b.style.left=x+'px';b.style.top=y+'px'
-    for(const [k,v] of Object.entries({x1:ox,y1:oy,x2:x,y2:y}))l.setAttribute(k,v)
-    l.style.display='';continue
-   }
-   for(let j=0;j<680;j++){
-    const a=j*2.4,r=13*Math.sqrt(j)
-    const x=Math.min(width-w/2-3,Math.max(w/2+3,ox+extent*dx+r*Math.cos(a)))
-    const y=Math.min(width-h/2-3,Math.max(h/2+3,oy+extent*dy+r*Math.sin(a)))
-    if(boxes.some(t=>Math.abs(x-t.x)<(w+t.w)/2+gap&&Math.abs(y-t.y)<(h+t.h)/2+gap))continue
-    boxes.push({x,y,w,h});b.style.left=x+'px';b.style.top=y+'px'
-    for(const [k,v] of Object.entries({x1:ox,y1:oy,x2:x,y2:y}))l.setAttribute(k,v)
-    placed=true;break
-   }
-  }
-  b.hidden=!placed;l.style.display=placed?'':'none'
+  const p=points[i],id=sections[i].id
+  const right=sides[1].includes(id),row=sides[+right].indexOf(id)
+  b.hidden=!p
+  const inset=Math.max(b.offsetWidth/2+4,margin)
+  const x=right?w-inset:inset,y=h*(.18+row*.155)
+  b.style.left=x+'px';b.style.top=y+'px'
+  l.style.display=p&&p.x>=0&&p.y>=0&&p.x<=1&&p.y<=1?'':'none'
+  if(p)for(const [k,v] of Object.entries({x1:p.x*w,y1:p.y*h,x2:x,y2:y}))l.setAttribute(k,v)
  }
 }
 function staticLabels(){
  if(!live)arrange(sections.map(s=>{
   const [x,y,z]=anchorData['Anchor_'+s.id].translation.map((v,i)=>v-[7.56,4.612,6.96][i])
-  return {x:.5+(.7957*x-.6057*z)/4.225,y:.5-(-.1955*x+.9465*y-.2568*z)/4.225}
+  const w=stage.clientWidth,h=stage.clientHeight||w,d=Math.min(w,h)
+  return {x:.5+d/w*(.7957*x-.6057*z)/4.225,y:.5-d/h*(-.1955*x+.9465*y-.2568*z)/4.225}
  }))
 }
-function LoadingScreen(message){el('hint').textContent=message}
+function LoadingScreen(message){
+ el('hint').textContent=message
+ if(el('progress'))el('progress').textContent=message
+}
+function revealRoom(){
+ const welcome=el('welcome')
+ if(!welcome||welcome.classList.contains('leaving'))return
+ welcome.classList.add('leaving')
+ studio.inert=!!selection
+ setTimeout(()=>welcome.remove(),650)
+}
 function fallback(){
  live=false;api=null;studio.classList.remove('live');el('viewport').replaceChildren();el('orbit').disabled=true
  LoadingScreen('Still view · Choose a label or Explore');staticLabels()
 }
 StudioControls();staticLabels()
 new ResizeObserver(staticLabels).observe(stage)
-requestAnimationFrame(()=>RoomScene().then(controller=>{
+requestAnimationFrame(()=>{
+ const minimum=new Promise(resolve=>setTimeout(resolve,reduced?0:2400))
+ const timeout=setTimeout(()=>{if(!live)fallback();revealRoom()},15000)
+ const ready=RoomScene().then(controller=>{
  api=controller;live=true;studio.classList.add('live');el('orbit').disabled=reduced
  LoadingScreen('Drag to orbit · Scroll or pinch to zoom')
  if(selection){api.focus(selection);if(['Lighting','DayNight'].includes(selection.id))refreshPanel('button')}
-}).catch(fallback))
+ }).catch(error=>{console.error(error);fallback()})
+ Promise.all([minimum,ready]).then(()=>{clearTimeout(timeout);revealRoom()})
+})
